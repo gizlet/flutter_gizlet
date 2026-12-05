@@ -31,3 +31,6 @@ test -s app.so
 test -s libflutter_engine.so
 test -s icudtl.dat
 test -s AssetManifest.bin
+test -s runtime-notices/gizlet-device-input.txt
+strings flutter-pi > "$scratch/runner-strings"
+grep -Fxq 'gizlet/input' "$scratch/runner-strings"
