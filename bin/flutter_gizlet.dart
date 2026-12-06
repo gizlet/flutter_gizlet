@@ -11,6 +11,10 @@ Future<void> main(List<String> arguments) async {
     ..addFlag('release', negatable: false)
     ..addOption('output', defaultsTo: 'build/gizlet')
     ..addOption('runtime', help: 'Use a local Gizlet Flutter runtime ZIP.')
+    ..addOption(
+      'logical-size',
+      help: 'Logical render size WxH scaled via DRM/KMS (e.g. 640x480).',
+    )
     ..addFlag('help', abbr: 'h', negatable: false);
   try {
     final parsed = parser.parse(arguments);
@@ -30,6 +34,7 @@ Future<void> main(List<String> arguments) async {
       Directory.current,
       output: command['output'] as String,
       runtime: command['runtime'] as String?,
+      logicalSize: command['logical-size'] as String?,
     );
     stdout.writeln('Built ${package.path}');
   } on Exception catch (error) {

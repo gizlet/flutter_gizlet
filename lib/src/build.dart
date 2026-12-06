@@ -15,7 +15,11 @@ Future<File> buildGizlet(
   Directory project, {
   required String output,
   String? runtime,
+  String? logicalSize,
 }) async {
+  final normalizedLogicalSize = logicalSize == null
+      ? null
+      : normalizeLogicalSize(logicalSize);
   final spec = AppSpec.parse(
     File(path.join(project.path, 'gizlet.toml')).readAsStringSync(),
   );
@@ -96,6 +100,7 @@ Future<void> main(List<String> args) => compiler.main(args);
       runtime: runtimeArchive,
       spec: spec,
       output: Directory(path.join(project.path, output)),
+      logicalSize: normalizedLogicalSize,
     );
   } finally {
     root.deleteSync(recursive: true);

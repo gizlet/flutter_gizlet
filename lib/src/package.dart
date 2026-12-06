@@ -93,6 +93,21 @@ bool canonicalPath(String name) =>
         .split('/')
         .every((part) => part.isNotEmpty && part != '.' && part != '..');
 
+String normalizeLogicalSize(String value) {
+  final match = RegExp(r'^(\d+)[xX](\d+)$').firstMatch(value.trim());
+  if (match == null) {
+    throw FormatException('Invalid logical size "$value"; expected WxH.');
+  }
+  final width = int.parse(match.group(1)!);
+  final height = int.parse(match.group(2)!);
+  if (width < 64 || width > 8192 || height < 64 || height > 8192) {
+    throw FormatException(
+      'Logical size "${width}x$height" must be within 64..8192.',
+    );
+  }
+  return '${width}x$height';
+}
+
 void checkArm64Elf(List<int> bytes, String name) {
   if (bytes.length < 20 ||
       bytes[0] != 0x7f ||
@@ -113,6 +128,7 @@ File writeGzl({
   required Archive runtime,
   required AppSpec spec,
   required Directory output,
+  String? logicalSize,
 }) {
   final files = <String, List<int>>{};
   void add(String name, List<int> bytes) {
@@ -154,6 +170,10 @@ File writeGzl({
       spec.manifest['icon'] as String,
       File(path.join(project.path, icon)).readAsBytesSync(),
     );
+  }
+  if (logicalSize != null) {
+    final normalized = normalizeLogicalSize(logicalSize);
+    add('flutter-pi.conf', utf8.encode('logical_size=$normalized\n'));
   }
   add('manifest.json', utf8.encode('${jsonEncode(spec.manifest)}\n'));
   final names = files.keys.toList()..sort();

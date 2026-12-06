@@ -89,4 +89,50 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('writes flutter-pi.conf when logicalSize is provided', () {
+    final project = Directory.systemTemp.createTempSync('gzl-logical-test-');
+    addTearDown(() => project.deleteSync(recursive: true));
+    final bundle = Directory(path.join(project.path, 'bundle'))..createSync();
+    final elf = <int>[
+      127,
+      69,
+      76,
+      70,
+      2,
+      1,
+      ...List.filled(10, 0),
+      3,
+      0,
+      183,
+      0,
+    ];
+    for (final name in ['app.so', 'libflutter_engine.so', 'icudtl.dat']) {
+      File(path.join(bundle.path, name)).writeAsBytesSync(elf);
+    }
+    File(path.join(project.path, 'art.png')).writeAsStringSync('icon');
+    final result = writeGzl(
+      project: project,
+      bundle: bundle,
+      runtime: Archive()..addFile(ArchiveFile.bytes(entry, elf)),
+      spec: AppSpec.parse(toml),
+      output: Directory(path.join(project.path, 'out')),
+      logicalSize: '640X480',
+    );
+    final archive = ZipDecoder().decodeBytes(
+      result.readAsBytesSync(),
+      verify: true,
+    );
+    final conf = archive.findFile('flutter-pi.conf');
+    expect(conf, isNotNull);
+    expect(utf8.decode(conf!.content), 'logical_size=640x480\n');
+    final checksums = utf8.decode(archive.findFile('CHECKSUMS')!.content);
+    expect(checksums, contains('  flutter-pi.conf\n'));
+  });
+
+  test('rejects invalid logicalSize values', () {
+    for (final invalid in ['', '640', '640x', '0x480', '32x32', '9000x480']) {
+      expect(() => normalizeLogicalSize(invalid), throwsFormatException);
+    }
+  });
 }
