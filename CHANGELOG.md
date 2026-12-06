@@ -1,3 +1,11 @@
+## 0.3.0
+
+- Build the ARM64 runner from `gizlet/flutter-pi` with LTO, non-blocking KMS
+  presentation, opt-in DRM/KMS logical render scaling, and built-in GStreamer
+  audio/video plugins (with DMA-BUF zero-copy and fullscreen DRM video overlay).
+- Add `--logical-size` (`WxH`) to `flutter_gizlet build` to package a
+  `flutter-pi.conf` for hardware-scaled handheld rendering.
+
 ## 0.2.0
 
 - Link `gizlet-device-input` (`v1.4.2`) in the ARM64 runner and stream mapped

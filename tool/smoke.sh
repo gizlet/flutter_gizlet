@@ -21,7 +21,7 @@ entry = "flutter-pi"
 TOML
 cd "$scratch/app"
 "$flutter" pub global run flutter_gizlet build --arch=arm64 --cpu=generic --release \
-  --runtime "$runtime"
+  --logical-size=640x480 --runtime "$runtime"
 package=build/gizlet/io.gizlet.smoke-0.1.0-aarch64-unknown-linux-gnu-lite.gzl
 unzip -q "$package" -d "$scratch/gzl"
 cd "$scratch/gzl"
@@ -32,5 +32,8 @@ test -s libflutter_engine.so
 test -s icudtl.dat
 test -s AssetManifest.bin
 test -s runtime-notices/gizlet-device-input.txt
+test "$(cat flutter-pi.conf)" = 'logical_size=640x480'
 strings flutter-pi > "$scratch/runner-strings"
 grep -Fxq 'gizlet/input' "$scratch/runner-strings"
+grep -Fxq 'flutter-pi/gstreamerVideoPlayer' "$scratch/runner-strings"
+grep -Fxq 'xyz.luan/audioplayers' "$scratch/runner-strings"

@@ -5,7 +5,7 @@ on:
     types: [created]
   push:
     branches: [main]
-    paths: ['pubspec.yaml', 'bin/**', 'lib/**', 'test/**', 'tool/**', 'native/**']
+    paths: ['pubspec.yaml', 'bin/**', 'lib/**', 'test/**', 'tool/**']
   workflow_dispatch:
     inputs:
       pull_request_number:

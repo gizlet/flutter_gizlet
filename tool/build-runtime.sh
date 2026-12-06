@@ -9,8 +9,8 @@ output=$(cd "$output" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-FLUTTER_PI_REPO=https://github.com/ardera/flutter-pi.git
-FLUTTER_PI_COMMIT=f0b333052f4e71e51f9049e5016082357175057a
+FLUTTER_PI_REPO=https://github.com/gizlet/flutter-pi.git
+FLUTTER_PI_COMMIT=b8f97d3f0758b9bc8263ed8d30ff9e93982c9043
 
 DEVICE_INPUT_REPO=https://github.com/gizlet/device-input.git
 DEVICE_INPUT_COMMIT=e02811147e741d05b693f9f9082a602999cc44ac # v1.4.2
@@ -82,41 +82,15 @@ env -u RUSTC -u RUSTC_WRAPPER -u RUSTDOCFLAGS -u RUSTUP_TOOLCHAIN \
 device_input_lib="$work/device-input-target/release/libgizlet_device_input.a"
 test -s "$device_input_lib"
 
-cp "$root/native/main.c" "$work/source/src/main.c"
-cp "$root/native/gizlet_input.c" "$work/source/src/plugins/gizlet_input.c"
-cp "$work/device-input/rust/include/gizlet_device_input.h" \
-  "$work/source/src/gizlet_device_input.h"
-
-python3 - "$work/source/CMakeLists.txt" "$device_input_lib" <<'PY'
-from pathlib import Path
-import sys
-
-cmake = Path(sys.argv[1])
-device_input_lib = sys.argv[2]
-text = cmake.read_text()
-
-source_anchor = "  src/plugins/services.c\n)"
-link_anchor = "  Threads::Threads\n  ${CMAKE_DL_LIBS}\n  rt m atomic"
-assert text.count(source_anchor) == 1
-assert text.count(link_anchor) == 1
-
-text = text.replace(
-    source_anchor,
-    "  src/plugins/services.c\n  src/plugins/gizlet_input.c\n)",
-)
-text = text.replace(
-    link_anchor,
-    f'  "{device_input_lib}"\n' + link_anchor,
-)
-cmake.write_text(text)
-PY
-
 cmake -S "$work/source" -B "$work/build" \
   -DCMAKE_BUILD_TYPE=Release \
   -DENABLE_SESSION_SWITCHING=OFF -DENABLE_VULKAN=OFF \
-  -DBUILD_GSTREAMER_AUDIO_PLAYER_PLUGIN=OFF \
-  -DBUILD_GSTREAMER_VIDEO_PLAYER_PLUGIN=OFF \
-  -DLTO=OFF
+  -DBUILD_GIZLET_INPUT_PLUGIN=ON \
+  -DGIZLET_DEVICE_INPUT_INCLUDE_DIR="$work/device-input/rust/include" \
+  -DGIZLET_DEVICE_INPUT_LIB="$device_input_lib" \
+  -DBUILD_GSTREAMER_AUDIO_PLAYER_PLUGIN=ON -DTRY_BUILD_GSTREAMER_AUDIO_PLAYER_PLUGIN=OFF \
+  -DBUILD_GSTREAMER_VIDEO_PLAYER_PLUGIN=ON -DTRY_BUILD_GSTREAMER_VIDEO_PLAYER_PLUGIN=OFF \
+  -DLTO=ON
 cmake --build "$work/build" --parallel 2
 
 stage="$work/stage"
@@ -142,10 +116,14 @@ while read -r library dependency; do
   case "$library" in
     ld-linux-*|libc.so.*|libm.so.*|libdl.so.*|libpthread.so.*|librt.so.*|\
     libdrm.so.*|libgbm.so.*|libEGL.so.*|libGLdispatch.so.*|libGLESv2.so.*|\
+    libasound.so.*|libgst*.so.*|liborc-0.4.so.*|libatomic.so.*|\
+    libglib-2.0.so.*|libgobject-2.0.so.*|libgmodule-2.0.so.*|libgio-2.0.so.*|\
+    libmount.so.*|libblkid.so.*|libffi.so.*|\
     libsystemd.so.*|libudev.so.*|libcap.so.*|libgcc_s.so.*|libstdc++.so.*|\
     libz.so.*|libzstd.so.*|liblzma.so.*|libselinux.so.*|libpcre2-8.so.*)
       continue ;;
   esac
+  [ -e "$stage/runtime-libs/$library" ] && continue
   install -m 0644 "$dependency" "$stage/runtime-libs/$library"
   resolved=$(realpath "$dependency")
   owner=$(dpkg-query -S "$resolved" "${resolved#/usr}" 2>/dev/null | sed -n '1p' || true)
@@ -156,9 +134,12 @@ done < <(awk '$2 == "=>" && $3 ~ /^\// {print $1, $3}' "$work/dependencies")
 patchelf --force-rpath --set-rpath '$ORIGIN/runtime-libs' "$stage/flutter-pi"
 "$stage/flutter-pi" --help > "$work/help" || true
 grep -q 'Run the app in release mode' "$work/help"
+grep -q -- '--logical-size' "$work/help"
 strings "$stage/flutter-pi" > "$work/runner-strings"
 grep -Fxq 'gizlet/input' "$work/runner-strings"
 grep -Fxq 'gizlet input' "$work/runner-strings"
+grep -Fxq 'flutter-pi/gstreamerVideoPlayer' "$work/runner-strings"
+grep -Fxq 'xyz.luan/audioplayers' "$work/runner-strings"
 python3 - "$stage" "$output/flutter-gizlet-runtime-arm64.zip" <<'PY'
 from pathlib import Path
 import sys
