@@ -1,6 +1,6 @@
 name: flutter_gizlet
 description: Build Flutter applications for Gizlet OS and package them for Gizlet Store.
-version: 0.3.0
+version: 0.3.1
 repository: https://github.com/gizlet/flutter_gizlet
 environment:
   sdk: ^3.13.0
