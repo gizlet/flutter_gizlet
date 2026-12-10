@@ -130,6 +130,52 @@ void main() {
     expect(checksums, contains('  flutter-pi.conf\n'));
   });
 
+  test('copies background = ["audio"] into manifest.json', () {
+    final manifest = AppSpec.parse(
+      toml.replaceFirst(
+        'icon = "art.png"',
+        'icon = "art.png"\nbackground = ["audio"]',
+      ),
+    ).manifest;
+    expect(manifest['background'], ['audio']);
+    expect(jsonDecode(jsonEncode(manifest))['background'], ['audio']);
+
+    final empty = AppSpec.parse(
+      toml.replaceFirst(
+        'icon = "art.png"',
+        'icon = "art.png"\nbackground = []',
+      ),
+    ).manifest;
+    expect(empty['background'], isEmpty);
+
+    expect(AppSpec.parse(toml).manifest.containsKey('background'), isFalse);
+  });
+
+  test('rejects other background values', () {
+    for (final invalid in [
+      '"audio"',
+      '["video"]',
+      '["audio", "audio"]',
+      '["audio", "location"]',
+      '[1]',
+    ]) {
+      expect(
+        () => AppSpec.parse(
+          toml.replaceFirst(
+            'icon = "art.png"',
+            'icon = "art.png"\nbackground = $invalid',
+          ),
+        ),
+        throwsFormatException,
+        reason: invalid,
+      );
+    }
+    expect(
+      () => AppSpec.parse('kind = "service"\nbackground = ["audio"]\n$toml'),
+      throwsFormatException,
+    );
+  });
+
   test('rejects invalid logicalSize values', () {
     for (final invalid in ['', '640', '640x', '0x480', '32x32', '9000x480']) {
       expect(() => normalizeLogicalSize(invalid), throwsFormatException);

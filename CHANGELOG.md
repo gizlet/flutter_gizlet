@@ -1,3 +1,18 @@
+## 0.4.0
+
+- Add `package:flutter_gizlet/media.dart` with `GizletMediaSession`: report
+  actions, track info, a list, the current item and the playback state to
+  Gizlet OS, and receive `MediaCommand`s (`MediaPlay`, `MediaPause`,
+  `MediaNext`, `MediaPrevious`, `MediaStop`, `MediaSeek`, `MediaSkipTo`), the
+  `otherAudioPlaying` and `volume` streams over the `gizlet/media` channels.
+  The package now depends on the Flutter SDK.
+- Copy `background = ["audio"]` from `gizlet.toml` into `manifest.json`
+  (`audio` is the only value).
+- Pin `gizlet/flutter-pi` with the `app.sock` plugin: lifecycle for the FN
+  menu and background mode (DRM master hand-over), the `gizlet/media`
+  channels, the system music volume in every GStreamer player, and reopening
+  the audio device when the output changes.
+
 ## 0.3.1
 
 - Upgrade the ARM64 runner's `gizlet-device-input` static library to `v2.0.0`
