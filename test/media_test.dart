@@ -219,6 +219,27 @@ void main() {
     },
   );
 
+  test('other audio stops when the system service disconnects', () async {
+    final media = GizletMediaSession();
+    final otherAudio = <bool>[];
+    final subscription = media.otherAudioPlaying.listen(otherAudio.add);
+    await settle();
+
+    sink!.success({'type': 'otherAudio', 'playing': true});
+    sink!.success({'type': 'connected', 'connected': false});
+    await settle();
+    expect(otherAudio, [false, true, false]);
+
+    // Later listeners start from false as well.
+    final later = <bool>[];
+    final laterSubscription = media.otherAudioPlaying.listen(later.add);
+    await settle();
+    expect(later, [false]);
+
+    await laterSubscription.cancel();
+    await subscription.cancel();
+  });
+
   test('does nothing where the runner has no media support', () async {
     messenger.setMockMethodCallHandler(methods, null);
     messenger.setMockStreamHandler(events, null);

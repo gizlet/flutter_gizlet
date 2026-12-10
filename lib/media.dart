@@ -339,7 +339,12 @@ class _MediaEvents {
         case 'volume':
           volume = (event['value'] as num?)?.toDouble();
         case 'connected':
-          if (event['connected'] != true) otherAudioPlaying = false;
+          // Without the system service nothing else plays; tell listeners
+          // too, in case the runner doesn't send that itself.
+          if (event['connected'] != true && otherAudioPlaying == true) {
+            otherAudioPlaying = false;
+            _controller.add({'type': 'otherAudio', 'playing': false});
+          }
       }
       _controller.add(event);
     }, onError: _controller.addError);
