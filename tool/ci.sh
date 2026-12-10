@@ -23,9 +23,11 @@ aria2c --dir="$sdk_cache" --out=dart-sdk-linux-arm64.zip \
 unzip -q "$sdk_cache/dart-sdk-linux-arm64.zip" -d "$sdk_cache"
 printf '%s\n' "$engine" > "$sdk_cache/engine-dart-sdk.stamp"
 "$flutter" --version
-"$dart" pub get
+# The package depends on the Flutter SDK (lib/media.dart), so pub runs through flutter.
+"$flutter" pub get
 "$dart" format --output=none --set-exit-if-changed bin lib test
 "$dart" analyze
-"$dart" test
-"$dart" pub publish --dry-run
+"$dart" test test/package_test.dart
+"$flutter" test test/media_test.dart
+"$flutter" pub publish --dry-run
 bash "$root/tool/smoke.sh" "$flutter" "$scratch/runtime/flutter-gizlet-runtime-arm64.zip"

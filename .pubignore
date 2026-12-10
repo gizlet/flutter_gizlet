@@ -1,5 +1,6 @@
 .github/
 .sops.yaml
 secrets/
+build/
 test/
 tool/

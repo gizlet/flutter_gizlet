@@ -78,6 +78,16 @@ class AppSpec {
       }
       manifest[field] = Map<String, String>.from(value);
     }
+    final background = spec['background'];
+    if (background != null) {
+      // Only apps can play in the background, and audio is the only kind.
+      if (background is! List ||
+          !background.every((item) => item == 'audio') ||
+          background.length > 1) {
+        throw const FormatException('background must be ["audio"] (or empty).');
+      }
+      manifest['background'] = List<String>.from(background);
+    }
     final icon = spec['icon'];
     if (icon != null && (icon is! String || !canonicalPath(icon))) {
       throw const FormatException('icon must be a relative repository path.');

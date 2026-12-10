@@ -10,7 +10,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 FLUTTER_PI_REPO=https://github.com/gizlet/flutter-pi.git
-FLUTTER_PI_COMMIT=e90ef04dc043bd7ca8ca52cd818339113045a2b5
+FLUTTER_PI_COMMIT=aa56bb99805a2547ac24b9411a4112e35c3a5d70
 
 DEVICE_INPUT_REPO=https://github.com/gizlet/device-input.git
 DEVICE_INPUT_COMMIT=3064680d63a1ab5577cecf3349faa5725e37b79e # v2.0.0
@@ -140,6 +140,8 @@ grep -Fxq 'gizlet/input' "$work/runner-strings"
 grep -Fxq 'gizlet input' "$work/runner-strings"
 grep -Fxq 'flutter-pi/gstreamerVideoPlayer' "$work/runner-strings"
 grep -Fxq 'xyz.luan/audioplayers' "$work/runner-strings"
+grep -Fxq 'gizlet/media' "$work/runner-strings"
+grep -Fxq 'gizlet/media/events' "$work/runner-strings"
 python3 - "$stage" "$output/flutter-gizlet-runtime-arm64.zip" <<'PY'
 from pathlib import Path
 import sys

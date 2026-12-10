@@ -80,16 +80,18 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - name: Install Dart and SOPS
+      # lib/media.dart depends on the Flutter SDK, so pub has to run through flutter.
+      - name: Install Flutter and SOPS
         env:
+          FLUTTER_VERSION: 3.47.0
+          FLUTTER_SUPPRESS_ANALYTICS: 'true'
           SOPS_VERSION: v3.13.3
         run: |
           set -euo pipefail
-          sdk="$RUNNER_TEMP/dart-sdk.zip"
-          curl -fsSL --retry 3 -o "$sdk" \
-            https://storage.googleapis.com/dart-archive/channels/stable/release/3.13.0/sdk/dartsdk-linux-x64-release.zip
-          unzip -q "$sdk" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/dart-sdk/bin" >> "$GITHUB_PATH"
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          "$RUNNER_TEMP/flutter/bin/flutter" --version
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           cd "$RUNNER_TEMP"
           base="https://github.com/getsops/sops/releases/download/$SOPS_VERSION"
           curl -fsSLO "$base/sops-$SOPS_VERSION.linux.amd64"
@@ -98,11 +100,14 @@ jobs:
           install -m 0755 "sops-$SOPS_VERSION.linux.amd64" "$RUNNER_TEMP/sops"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Validate the package
+        env:
+          FLUTTER_SUPPRESS_ANALYTICS: 'true'
         run: |
-          dart pub get
-          dart pub publish --dry-run
+          flutter pub get
+          flutter pub publish --dry-run
       - name: Publish to pub.dev
         env:
+          FLUTTER_SUPPRESS_ANALYTICS: 'true'
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         run: |
           set -euo pipefail
@@ -117,4 +122,4 @@ jobs:
           mkdir "$auth_dir/dart"
           sops decrypt secrets/pub.dev.enc.json > "$auth_dir/dart/pub-credentials.json"
           unset SOPS_AGE_KEY
-          dart pub publish --force
+          flutter pub publish --force
