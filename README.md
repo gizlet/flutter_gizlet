@@ -43,7 +43,7 @@ Give the package an icon and a description when preparing the Store listing.
 The runner is built from [`gizlet/flutter-pi`](https://github.com/gizlet/flutter-pi)
 with DRM/KMS, GStreamer audio and video playback (DMA-BUF zero-copy and
 fullscreen DRM video overlay), and
-[`gizlet-device-input` `v1.4.2`](https://github.com/gizlet/device-input) to read
+[`gizlet-device-input` `v2.0.0`](https://github.com/gizlet/device-input) to read
 handheld and controller controls using the Launcher's `GIZLET_INPUT_CONFIG`
 mapping (or defaults with `GIZLET_SWAP_AB`). Mapped buttons, presses, sticks,
 and triggers are streamed over the `gizlet/input` `EventChannel`. Wrap your app
@@ -55,7 +55,7 @@ and web. Native desktop plugins need separate support in the embedded runner.
 
 The Dart CLI is in `bin/` and `lib/`. `tool/build-runtime.sh` builds the ARM64
 runner from pinned [`gizlet/flutter-pi`](https://github.com/gizlet/flutter-pi)
-and `gizlet-device-input` `v1.4.2` commits with LTO and GStreamer audio/video
+and `gizlet-device-input` `v2.0.0` commits with LTO and GStreamer audio/video
 plugins enabled. `tool/ci.sh` checks a real Flutter AOT build and verifies the
 resulting archive. CI runs on the organization's ARM64 runner. The release
 workflow builds on GitHub-hosted runners when `main` contains an unpublished

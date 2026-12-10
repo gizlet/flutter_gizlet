@@ -10,10 +10,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 FLUTTER_PI_REPO=https://github.com/gizlet/flutter-pi.git
-FLUTTER_PI_COMMIT=b8f97d3f0758b9bc8263ed8d30ff9e93982c9043
+FLUTTER_PI_COMMIT=e90ef04dc043bd7ca8ca52cd818339113045a2b5
 
 DEVICE_INPUT_REPO=https://github.com/gizlet/device-input.git
-DEVICE_INPUT_COMMIT=e02811147e741d05b693f9f9082a602999cc44ac # v1.4.2
+DEVICE_INPUT_COMMIT=3064680d63a1ab5577cecf3349faa5725e37b79e # v2.0.0
 
 RUST_VERSION=1.100.0
 RUST_DIST=https://static.rust-lang.org/dist/2026-11-12

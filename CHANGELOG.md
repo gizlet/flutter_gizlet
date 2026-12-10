@@ -1,3 +1,9 @@
+## 0.3.1
+
+- Upgrade the ARM64 runner's `gizlet-device-input` static library to `v2.0.0`
+  (removing `text_mode` and adding Xbox BLE gamepad evdev mapping) and pin
+  `gizlet/flutter-pi` to the matching `gizlet_input_read` call.
+
 ## 0.3.0
 
 - Build the ARM64 runner from `gizlet/flutter-pi` with LTO, non-blocking KMS
