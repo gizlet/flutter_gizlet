@@ -1,3 +1,9 @@
+## 0.4.1
+
+- Pin `gizlet/flutter-pi` with the media session fix: a track whose length is
+  unknown (`duration: null`) clears the previous track's length on Gizlet OS,
+  instead of keeping it for the progress bar and seeking.
+
 ## 0.4.0
 
 - Add `package:flutter_gizlet/media.dart` with `GizletMediaSession`: report
