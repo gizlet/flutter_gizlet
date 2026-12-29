@@ -13,7 +13,7 @@ FLUTTER_PI_REPO=https://github.com/gizlet/flutter-pi.git
 FLUTTER_PI_COMMIT=1c909453654151e36f9893aa70bcea20985b3f98
 
 DEVICE_INPUT_REPO=https://github.com/gizlet/device-input.git
-DEVICE_INPUT_COMMIT=3064680d63a1ab5577cecf3349faa5725e37b79e # v2.0.0
+DEVICE_INPUT_COMMIT=21745f43194d21d177cdaecaaefb7c94a329bd6a # v2.3.0
 
 RUST_VERSION=1.100.0
 RUST_DIST=https://static.rust-lang.org/dist/2026-11-12
