@@ -1,3 +1,9 @@
+## 0.4.2
+
+- Upgrade the ARM64 runner's `gizlet-device-input` static library to `v2.3.0`
+  (prefer `gizlet-vpad/*` canonical Xbox 360 virtual gamepads, track analog
+  trigger taps, and decode Linux `xpad` `BTN_NORTH`/`BTN_WEST` face buttons).
+
 ## 0.4.1
 
 - Pin `gizlet/flutter-pi` with the media session fix: a track whose length is
